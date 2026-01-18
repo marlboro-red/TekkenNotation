@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #0a0a0b;
+  --bg-card: #111113;
+  --bg-elevated: #18181b;
+  --bg-hover: #1f1f23;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #52525b;
+  --accent: #3b82f6;
+  --accent-soft: #3b82f6/10;
+  --border: #ffffff08;
+  --border-hover: #ffffff15;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+@layer components {
+  .card {
+    @apply bg-[#111113] rounded-2xl border border-white/[0.06];
+  }
+
+  .btn-primary {
+    @apply px-5 py-2.5 bg-blue-500 text-white font-medium rounded-xl
+           hover:bg-blue-400 active:scale-[0.98] transition-all duration-150
+           disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-blue-500 disabled:active:scale-100
+           shadow-lg shadow-blue-500/20;
+  }
+
+  .btn-icon {
+    @apply p-2.5 text-zinc-500 rounded-xl
+           hover:text-zinc-300 hover:bg-white/[0.06] active:scale-95
+           transition-all duration-150
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .input-main {
+    @apply w-full px-5 py-4 bg-[#111113] text-zinc-100 rounded-2xl
+           border border-white/[0.06]
+           focus:border-blue-500/40 focus:ring-2 focus:ring-blue-500/10 focus:outline-none
+           font-mono text-lg tracking-wide
+           placeholder:text-zinc-600
+           transition-all duration-200;
+  }
+
+  .tab-btn {
+    @apply flex-1 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200;
+  }
+
+  .tab-btn-active {
+    @apply tab-btn bg-white/[0.08] text-zinc-100;
+  }
+
+  .tab-btn-inactive {
+    @apply tab-btn text-zinc-500 hover:text-zinc-400;
+  }
+
+  .quick-btn {
+    @apply flex items-center justify-center rounded-xl
+           bg-white/[0.03] border border-white/[0.06]
+           hover:bg-white/[0.06] hover:border-white/[0.1]
+           active:scale-95 transition-all duration-150;
+  }
+
+  .toast {
+    @apply fixed bottom-8 left-1/2 -translate-x-1/2
+           flex items-center gap-3 px-5 py-3.5 rounded-2xl
+           text-sm font-medium
+           shadow-2xl shadow-black/50
+           border backdrop-blur-xl
+           animate-toast-in;
+  }
+
+  .toast-success {
+    @apply toast
+           bg-[#111113]/95 text-zinc-100
+           border-emerald-500/20;
+  }
+
+  .toast-success .toast-icon {
+    @apply text-emerald-400;
+  }
+
+  .toast-error {
+    @apply toast
+           bg-[#111113]/95 text-zinc-100
+           border-red-500/20;
+  }
+
+  .toast-error .toast-icon {
+    @apply text-red-400;
+  }
+
+  .toast-icon {
+    @apply w-5 h-5 flex-shrink-0;
+  }
+
+  .toast-progress {
+    @apply absolute bottom-0 left-5 right-5 h-0.5 rounded-full overflow-hidden bg-white/5;
+  }
+
+  .toast-progress-bar {
+    @apply h-full rounded-full animate-toast-progress;
+  }
+
+  .toast-success .toast-progress-bar {
+    @apply bg-emerald-400/50;
+  }
+
+  .toast-error .toast-progress-bar {
+    @apply bg-red-400/50;
+  }
+}
+
+@layer utilities {
+  .animate-toast-in {
+    animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .animate-toast-progress {
+    animation: toastProgress 2s linear forwards;
+  }
+
+  @keyframes toastIn {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 20px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+  }
+
+  @keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+}
