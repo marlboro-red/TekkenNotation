@@ -27,7 +27,12 @@ export function parse(input: string): ParseResult {
         i++
         break
 
-      case 'BUTTON':
+      case 'HELD_DIRECTION':
+        tokens.push(createToken('direction', token.value))
+        i++
+        break
+
+      case 'BUTTON': {
         const comboResult = tryParseComboButton(rawTokens, i)
         if (comboResult) {
           tokens.push(comboResult.token)
@@ -37,8 +42,9 @@ export function parse(input: string): ParseResult {
           i++
         }
         break
+      }
 
-      case 'STATE':
+      case 'STATE': {
         const motionExpansion = expandMotionShortcut(token.value)
         if (motionExpansion) {
           for (const dir of motionExpansion) {
@@ -49,6 +55,7 @@ export function parse(input: string): ParseResult {
         }
         i++
         break
+      }
 
       case 'PLUS':
         tokens.push(createToken('modifier', '+'))
@@ -65,7 +72,7 @@ export function parse(input: string): ParseResult {
         i++
         break
 
-      case 'COMMA':
+      case 'SPACE':
         tokens.push(createToken('separator', ','))
         i++
         break

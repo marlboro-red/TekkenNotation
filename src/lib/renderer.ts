@@ -20,6 +20,7 @@ export const DEFAULT_RENDER_OPTIONS: RenderOptions = {
   lineSpacing: 8,
 }
 
+const MAX_CACHE_SIZE = 100
 const iconCache = new Map<string, HTMLImageElement>()
 
 function getIconWidth(token: Token, iconSize: number): number {
@@ -46,6 +47,10 @@ async function loadIcon(path: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => {
+      if (iconCache.size >= MAX_CACHE_SIZE) {
+        const firstKey = iconCache.keys().next().value
+        if (firstKey) iconCache.delete(firstKey)
+      }
       iconCache.set(path, img)
       resolve(img)
     }
@@ -54,9 +59,9 @@ async function loadIcon(path: string): Promise<HTMLImageElement> {
   })
 }
 
-export async function preloadIcons(): Promise<void> {
-  const paths = Object.values(ICON_PATHS)
-  await Promise.all(paths.map(p => loadIcon(p).catch(() => null)))
+export async function preloadCommonIcons(): Promise<void> {
+  const commonPaths = Object.values(ICON_PATHS).slice(0, 20)
+  await Promise.all(commonPaths.map(p => loadIcon(p).catch(() => null)))
 }
 
 interface Line {

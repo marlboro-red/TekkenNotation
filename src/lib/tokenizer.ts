@@ -1,5 +1,6 @@
 export type RawTokenType =
   | 'DIRECTION'
+  | 'HELD_DIRECTION'
   | 'BUTTON'
   | 'STATE'
   | 'PLUS'
@@ -18,6 +19,17 @@ export interface RawToken {
 }
 
 const TOKEN_PATTERNS: [RegExp, RawTokenType][] = [
+  [/^T!/i, 'STATE'],
+  [/^R(?![A-Za-z])/, 'STATE'],
+  [/^H(?![A-Za-z])/, 'STATE'],
+  [/^DF(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^DB(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^UF(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^UB(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^F(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^B(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^D(?![A-Za-z])/, 'HELD_DIRECTION'],
+  [/^U(?![A-Za-z])/, 'HELD_DIRECTION'],
   [/^df/i, 'DIRECTION'],
   [/^db/i, 'DIRECTION'],
   [/^uf/i, 'DIRECTION'],
@@ -169,7 +181,7 @@ export function tokenize(input: string): RawToken[] {
       const match = remaining.match(pattern)
       if (match) {
         const value = match[0]
-        if (type !== 'SPACE') {
+        if (type !== 'COMMA') {
           tokens.push({
             type,
             value: normalizeValue(type, value),
@@ -201,9 +213,14 @@ function normalizeValue(type: RawTokenType, value: string): string {
   switch (type) {
     case 'DIRECTION':
       return value.toLowerCase()
-    case 'STATE':
+    case 'HELD_DIRECTION':
+      return value.toUpperCase()
+    case 'STATE': {
       const lower = value.toLowerCase()
       const stateMap: Record<string, string> = {
+        'r': 'RAGE',
+        'h': 'HEAT',
+        't!': 'TOR',
         'ws': 'WS',
         'wr': 'WR',
         'fc': 'FC',
@@ -246,6 +263,7 @@ function normalizeValue(type: RawTokenType, value: string): string {
         'wol': 'WOL', 'wra': 'WRA', 'zan': 'ZAN', 'zen': 'ZEN',
       }
       return stateMap[lower] ?? value.toUpperCase()
+    }
     default:
       return value
   }

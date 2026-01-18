@@ -5,7 +5,7 @@ import { QuickInput } from './QuickInput'
 import { ExportBar } from './ExportBar'
 import { useNotation } from '../hooks/useNotation'
 import { useUrlSync } from '../hooks/useUrlSync'
-import { preloadIcons } from '../lib/renderer'
+import { preloadCommonIcons } from '../lib/renderer'
 import { UrlState } from '../lib/urlState'
 
 export default function App() {
@@ -29,7 +29,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    preloadIcons().catch(console.error)
+    preloadCommonIcons().catch(() => {})
   }, [])
 
   const handleCanvasReady = useCallback((c: HTMLCanvasElement) => {
@@ -73,6 +73,7 @@ export default function App() {
           <ExportBar
             canvas={canvas}
             notation={notation}
+            hasErrors={errors.length > 0}
             getShareableUrl={getShareableUrl}
             showToast={showToast}
           />
@@ -80,18 +81,23 @@ export default function App() {
       </main>
 
       {toast && (
-        <div className={toast.type === 'success' ? 'toast-success' : 'toast-error'}>
+        <div
+          role="alert"
+          aria-live="polite"
+          aria-atomic="true"
+          className={toast.type === 'success' ? 'toast-success' : 'toast-error'}
+        >
           {toast.type === 'success' ? (
-            <svg className="toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>
           ) : (
-            <svg className="toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="toast-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
             </svg>
           )}
           <span>{toast.message}</span>
-          <div className="toast-progress">
+          <div className="toast-progress" aria-hidden="true">
             <div className="toast-progress-bar" />
           </div>
         </div>

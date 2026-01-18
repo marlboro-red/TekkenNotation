@@ -5,12 +5,13 @@ import { copyCanvasToClipboard, copyTextToClipboard } from '../lib/clipboard'
 interface ExportBarProps {
   canvas: HTMLCanvasElement | null
   notation: string
+  hasErrors: boolean
   getShareableUrl: () => string
   showToast: (type: 'success' | 'error', message: string) => void
 }
 
-export function ExportBar({ canvas, notation, getShareableUrl, showToast }: ExportBarProps) {
-  const isDisabled = !notation
+export function ExportBar({ canvas, notation, hasErrors, getShareableUrl, showToast }: ExportBarProps) {
+  const isDisabled = !notation || hasErrors
 
   const handleDownload = useCallback(async () => {
     if (!canvas) return
@@ -41,11 +42,12 @@ export function ExportBar({ canvas, notation, getShareableUrl, showToast }: Expo
   }, [notation, showToast])
 
   return (
-    <div className="flex items-center justify-center gap-3">
+    <div className="flex items-center justify-center gap-3" role="group" aria-label="Export options">
       <button
         onClick={handleDownload}
         disabled={isDisabled}
         className="btn-primary flex items-center gap-2"
+        aria-label="Download as PNG image"
       >
         <DownloadIcon />
         <span>Download</span>
@@ -56,7 +58,7 @@ export function ExportBar({ canvas, notation, getShareableUrl, showToast }: Expo
           onClick={handleCopyImage}
           disabled={isDisabled}
           className="btn-icon"
-          title="Copy image"
+          aria-label="Copy image to clipboard"
         >
           <ImageIcon />
         </button>
@@ -65,7 +67,7 @@ export function ExportBar({ canvas, notation, getShareableUrl, showToast }: Expo
           onClick={handleCopyUrl}
           disabled={isDisabled}
           className="btn-icon"
-          title="Copy share URL"
+          aria-label="Copy shareable URL to clipboard"
         >
           <LinkIcon />
         </button>
@@ -74,7 +76,7 @@ export function ExportBar({ canvas, notation, getShareableUrl, showToast }: Expo
           onClick={handleCopyText}
           disabled={isDisabled}
           className="btn-icon"
-          title="Copy as text"
+          aria-label="Copy notation text to clipboard"
         >
           <ClipboardIcon />
         </button>
@@ -85,7 +87,7 @@ export function ExportBar({ canvas, notation, getShareableUrl, showToast }: Expo
 
 function DownloadIcon() {
   return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
     </svg>
   )
@@ -93,7 +95,7 @@ function DownloadIcon() {
 
 function ImageIcon() {
   return (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
     </svg>
   )
@@ -101,7 +103,7 @@ function ImageIcon() {
 
 function LinkIcon() {
   return (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
     </svg>
   )
@@ -109,7 +111,7 @@ function LinkIcon() {
 
 function ClipboardIcon() {
   return (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
     </svg>
   )

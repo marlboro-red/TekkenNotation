@@ -1,5 +1,7 @@
 import { useCallback, KeyboardEvent } from 'react'
 
+const MAX_NOTATION_LENGTH = 500
+
 interface NotationInputProps {
   value: string
   onChange: (value: string) => void
@@ -15,7 +17,10 @@ export function NotationInput({
 }: NotationInputProps) {
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      onChange(e.target.value)
+      const newValue = e.target.value
+      if (newValue.length <= MAX_NOTATION_LENGTH) {
+        onChange(newValue)
+      }
     },
     [onChange]
   )
@@ -30,35 +35,44 @@ export function NotationInput({
     [onClear]
   )
 
+  const hasErrors = errors.length > 0
+
   return (
     <div className="space-y-3">
       <div className="relative">
+        <label htmlFor="notation-input" className="sr-only">
+          Enter Tekken notation
+        </label>
         <input
+          id="notation-input"
           type="text"
           value={value}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder="df+2, EWGF, WS 4..."
+          placeholder="df+2 EWGF WS+4..."
           className="input-main"
           spellCheck={false}
           autoComplete="off"
           autoFocus
+          maxLength={MAX_NOTATION_LENGTH}
+          aria-invalid={hasErrors}
+          aria-describedby={hasErrors ? 'notation-errors' : undefined}
         />
         {value && (
           <button
             onClick={onClear}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-500 hover:text-zinc-300 rounded-md hover:bg-zinc-800 transition-colors"
-            title="Clear (Esc)"
+            aria-label="Clear input (press Escape)"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         )}
       </div>
 
-      {errors.length > 0 && (
-        <div className="text-sm text-red-400/90 pl-1">
+      {hasErrors && (
+        <div id="notation-errors" className="text-sm text-red-400/90 pl-1" role="alert">
           {errors.map((err, i) => (
             <div key={i}>{err.message}</div>
           ))}

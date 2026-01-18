@@ -28,9 +28,9 @@ export function useNotation(initialValue: string = ''): UseNotationReturn {
       }
 
       const lastChar = prev.slice(-1)
-      const isLastCharSeparator = lastChar === ',' || lastChar === '+' || lastChar === '~' || lastChar === ':'
+      const isLastCharSeparator = lastChar === ' ' || lastChar === ',' || lastChar === '+' || lastChar === '~' || lastChar === ':'
 
-      if (isLastCharSeparator || value === '+' || value === '~' || value === ':' || value === ',') {
+      if (isLastCharSeparator || value === '+' || value === '~' || value === ':' || value === ' ') {
         return prev + value
       }
 
@@ -57,12 +57,12 @@ export function useNotation(initialValue: string = ''): UseNotationReturn {
       for (const pattern of multiCharPatterns) {
         if (prev.toLowerCase().endsWith(pattern.toLowerCase())) {
           const result = prev.slice(0, -pattern.length)
-          return result.endsWith(',') ? result.slice(0, -1) : result
+          return result.endsWith(' ') ? result.slice(0, -1) : result
         }
       }
 
       const result = prev.slice(0, -1)
-      return result.endsWith(',') ? result.slice(0, -1) : result
+      return result.endsWith(' ') ? result.slice(0, -1) : result
     })
   }, [])
 

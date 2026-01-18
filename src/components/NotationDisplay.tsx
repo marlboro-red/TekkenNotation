@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { Token } from '../data/notation'
 import { renderToCanvas, RenderOptions } from '../lib/renderer'
+import { tokensToString } from '../lib/parser'
 
 interface NotationDisplayProps {
   tokens: Token[]
@@ -50,6 +51,8 @@ export function NotationDisplay({ tokens, onCanvasReady }: NotationDisplayProps)
     renderNotation()
   }, [renderNotation])
 
+  const notationText = tokens.length > 0 ? tokensToString(tokens) : ''
+
   return (
     <div
       ref={containerRef}
@@ -61,6 +64,8 @@ export function NotationDisplay({ tokens, onCanvasReady }: NotationDisplayProps)
         <canvas
           ref={canvasRef}
           className="max-w-full"
+          role="img"
+          aria-label={`Visual notation: ${notationText}`}
         />
       )}
     </div>

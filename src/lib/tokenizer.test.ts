@@ -11,6 +11,20 @@ describe('Tokenizer', () => {
       expect(tokenize('n')).toEqual([{ type: 'DIRECTION', value: 'n', position: 0 }])
     })
 
+    it('should tokenize held directions (uppercase)', () => {
+      expect(tokenize('F')).toEqual([{ type: 'HELD_DIRECTION', value: 'F', position: 0 }])
+      expect(tokenize('B')).toEqual([{ type: 'HELD_DIRECTION', value: 'B', position: 0 }])
+      expect(tokenize('D')).toEqual([{ type: 'HELD_DIRECTION', value: 'D', position: 0 }])
+      expect(tokenize('U')).toEqual([{ type: 'HELD_DIRECTION', value: 'U', position: 0 }])
+    })
+
+    it('should tokenize held diagonal directions (uppercase)', () => {
+      expect(tokenize('DF')).toEqual([{ type: 'HELD_DIRECTION', value: 'DF', position: 0 }])
+      expect(tokenize('DB')).toEqual([{ type: 'HELD_DIRECTION', value: 'DB', position: 0 }])
+      expect(tokenize('UF')).toEqual([{ type: 'HELD_DIRECTION', value: 'UF', position: 0 }])
+      expect(tokenize('UB')).toEqual([{ type: 'HELD_DIRECTION', value: 'UB', position: 0 }])
+    })
+
     it('should tokenize diagonal directions', () => {
       expect(tokenize('df')).toEqual([{ type: 'DIRECTION', value: 'df', position: 0 }])
       expect(tokenize('db')).toEqual([{ type: 'DIRECTION', value: 'db', position: 0 }])
@@ -18,17 +32,29 @@ describe('Tokenizer', () => {
       expect(tokenize('ub')).toEqual([{ type: 'DIRECTION', value: 'ub', position: 0 }])
     })
 
-    it('should be case insensitive for directions', () => {
-      expect(tokenize('F')[0].value).toBe('f')
-      expect(tokenize('DF')[0].value).toBe('df')
-      expect(tokenize('UB')[0].value).toBe('ub')
+    it('should tokenize d,f as separate directions (not diagonal)', () => {
+      const result = tokenize('d,f')
+      expect(result).toHaveLength(2)
+      expect(result[0]).toEqual({ type: 'DIRECTION', value: 'd', position: 0 })
+      expect(result[1]).toEqual({ type: 'DIRECTION', value: 'f', position: 2 })
     })
 
-    it('should tokenize direction sequences', () => {
-      const result = tokenize('f,f')
+    it('should distinguish between held and tap directions by case', () => {
+      expect(tokenize('F')[0].type).toBe('HELD_DIRECTION')
+      expect(tokenize('F')[0].value).toBe('F')
+      expect(tokenize('f')[0].type).toBe('DIRECTION')
+      expect(tokenize('f')[0].value).toBe('f')
+      expect(tokenize('DF')[0].type).toBe('HELD_DIRECTION')
+      expect(tokenize('DF')[0].value).toBe('DF')
+      expect(tokenize('df')[0].type).toBe('DIRECTION')
+      expect(tokenize('df')[0].value).toBe('df')
+    })
+
+    it('should tokenize direction sequences with spaces', () => {
+      const result = tokenize('f f')
       expect(result).toHaveLength(3)
       expect(result[0]).toEqual({ type: 'DIRECTION', value: 'f', position: 0 })
-      expect(result[1]).toEqual({ type: 'COMMA', value: ',', position: 1 })
+      expect(result[1]).toEqual({ type: 'SPACE', value: ' ', position: 1 })
       expect(result[2]).toEqual({ type: 'DIRECTION', value: 'f', position: 2 })
     })
   })
@@ -81,6 +107,22 @@ describe('Tokenizer', () => {
       expect(tokenize('RAGE')[0].value).toBe('RAGE')
       expect(tokenize('CC')[0].value).toBe('CC')
     })
+
+    it('should tokenize shorthand state notations', () => {
+      expect(tokenize('R')[0]).toEqual({ type: 'STATE', value: 'RAGE', position: 0 })
+      expect(tokenize('H')[0]).toEqual({ type: 'STATE', value: 'HEAT', position: 0 })
+      expect(tokenize('T!')[0]).toEqual({ type: 'STATE', value: 'TOR', position: 0 })
+    })
+
+    it('should not match R shorthand when followed by letters', () => {
+      expect(tokenize('RFF')[0].value).toBe('RFF')
+      expect(tokenize('RFS')[0].value).toBe('RFS')
+    })
+
+    it('should not match H shorthand when followed by letters', () => {
+      expect(tokenize('HMS')[0].value).toBe('HMS')
+      expect(tokenize('HYP')[0].value).toBe('HYP')
+    })
   })
 
   describe('Character Stances', () => {
@@ -124,7 +166,7 @@ describe('Tokenizer', () => {
     describe('Jin Kazama Stances', () => {
       it('should tokenize Jin stances', () => {
         expect(tokenize('ZEN')[0].value).toBe('ZEN')
-        expect(tokenize('CDS')[0]).toBeDefined() // This might need adjustment
+        expect(tokenize('CDS')[0]).toBeDefined()
       })
     })
 
@@ -189,8 +231,8 @@ describe('Tokenizer', () => {
       expect(tokenize(':')[0]).toEqual({ type: 'COLON', value: ':', position: 0 })
     })
 
-    it('should tokenize comma (sequence)', () => {
-      expect(tokenize(',')[0]).toEqual({ type: 'COMMA', value: ',', position: 0 })
+    it('should tokenize space (sequence)', () => {
+      expect(tokenize(' ')[0]).toEqual({ type: 'SPACE', value: ' ', position: 0 })
     })
   })
 
@@ -210,18 +252,19 @@ describe('Tokenizer', () => {
       expect(result[2].value).toBe('2')
     })
 
-    it('should tokenize WS 4 (while standing 4)', () => {
-      const result = tokenize('WS 4')
-      expect(result).toHaveLength(2)
+    it('should tokenize WS+4 (while standing 4)', () => {
+      const result = tokenize('WS+4')
+      expect(result).toHaveLength(3)
       expect(result[0].value).toBe('WS')
-      expect(result[1].value).toBe('4')
+      expect(result[1].value).toBe('+')
+      expect(result[2].value).toBe('4')
     })
 
-    it('should tokenize f,f+2 (dash punch)', () => {
-      const result = tokenize('f,f+2')
+    it('should tokenize f f+2 (dash punch)', () => {
+      const result = tokenize('f f+2')
       expect(result).toHaveLength(5)
       expect(result[0].value).toBe('f')
-      expect(result[1].value).toBe(',')
+      expect(result[1].type).toBe('SPACE')
       expect(result[2].value).toBe('f')
       expect(result[3].value).toBe('+')
       expect(result[4].value).toBe('2')
@@ -239,16 +282,17 @@ describe('Tokenizer', () => {
 
     it('should tokenize CH df+2 (counter hit launcher)', () => {
       const result = tokenize('CH df+2')
-      expect(result).toHaveLength(4)
+      expect(result).toHaveLength(5)
       expect(result[0].value).toBe('CH')
-      expect(result[1].value).toBe('df')
-      expect(result[2].value).toBe('+')
-      expect(result[3].value).toBe('2')
+      expect(result[1].type).toBe('SPACE')
+      expect(result[2].value).toBe('df')
+      expect(result[3].value).toBe('+')
+      expect(result[4].value).toBe('2')
     })
 
-    it('should tokenize EWGF notation (f,n,d,df+2)', () => {
-      const result = tokenize('f,n,d,df+2')
-      expect(result.map(t => t.value)).toEqual(['f', ',', 'n', ',', 'd', ',', 'df', '+', '2'])
+    it('should tokenize EWGF notation (f n d,f+2)', () => {
+      const result = tokenize('f n d,f+2')
+      expect(result.filter(t => t.type === 'DIRECTION').map(t => t.value)).toEqual(['f', 'n', 'd', 'f'])
     })
 
     it('should tokenize 4~3 (piano input)', () => {
@@ -259,20 +303,22 @@ describe('Tokenizer', () => {
       expect(result[2].value).toBe('3')
     })
 
-    it('should tokenize HMS 4 (Hitman Stance 4)', () => {
-      const result = tokenize('HMS 4')
-      expect(result).toHaveLength(2)
+    it('should tokenize HMS+4 (Hitman Stance 4)', () => {
+      const result = tokenize('HMS+4')
+      expect(result).toHaveLength(3)
       expect(result[0].value).toBe('HMS')
-      expect(result[1].value).toBe('4')
+      expect(result[1].value).toBe('+')
+      expect(result[2].value).toBe('4')
     })
 
     it('should tokenize RFF b+4 (Right Foot Forward back 4)', () => {
       const result = tokenize('RFF b+4')
-      expect(result).toHaveLength(4)
+      expect(result).toHaveLength(5)
       expect(result[0].value).toBe('RFF')
-      expect(result[1].value).toBe('b')
-      expect(result[2].value).toBe('+')
-      expect(result[3].value).toBe('4')
+      expect(result[1].type).toBe('SPACE')
+      expect(result[2].value).toBe('b')
+      expect(result[3].value).toBe('+')
+      expect(result[4].value).toBe('4')
     })
 
     it('should tokenize [4] (held 4)', () => {
@@ -284,11 +330,21 @@ describe('Tokenizer', () => {
     })
   })
 
-  describe('Whitespace Handling', () => {
-    it('should ignore spaces between tokens', () => {
-      const withSpaces = tokenize('df + 2')
-      const withoutSpaces = tokenize('df+2')
-      expect(withSpaces.map(t => t.value)).toEqual(withoutSpaces.map(t => t.value))
+  describe('Comma Handling', () => {
+    it('should use comma to separate symbols (d,f is not df)', () => {
+      const result = tokenize('d,f')
+      expect(result).toHaveLength(2)
+      expect(result[0].value).toBe('d')
+      expect(result[1].value).toBe('f')
+    })
+
+    it('should allow d,f+2 notation', () => {
+      const result = tokenize('d,f+2')
+      expect(result).toHaveLength(4)
+      expect(result[0].value).toBe('d')
+      expect(result[1].value).toBe('f')
+      expect(result[2].value).toBe('+')
+      expect(result[3].value).toBe('2')
     })
   })
 
