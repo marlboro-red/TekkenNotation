@@ -1,56 +1,53 @@
 import { useState } from 'react'
 
-import dirUB from '../assets/R2_08_ub.png'
-import dirU from '../assets/R2_07_u.png'
-import dirUF from '../assets/R2_06_uf.png'
-import dirB from '../assets/R2_01_b.png'
-import dirN from '../assets/R2_09_n.png'
-import dirF from '../assets/R2_05_f.png'
-import dirDB from '../assets/R2_02_db.png'
-import dirD from '../assets/R2_03_d.png'
-import dirDF from '../assets/R2_04_df.png'
+import dirUB from '../assets/ub.png'
+import dirU from '../assets/u.png'
+import dirUF from '../assets/uf.png'
+import dirB from '../assets/b.png'
+import dirN from '../assets/n.png'
+import dirF from '../assets/f.png'
+import dirDB from '../assets/db.png'
+import dirD from '../assets/d.png'
+import dirDF from '../assets/df.png'
 
-import dirUBH from '../assets/R3_08_ub_H.png'
-import dirUH from '../assets/R3_07_u_H.png'
-import dirUFH from '../assets/R3_06_uf_H.png'
-import dirBH from '../assets/R3_01_b_H.png'
-import dirFH from '../assets/R3_05_f_H.png'
-import dirDBH from '../assets/R3_02_db_H.png'
-import dirDH from '../assets/R3_03_d_H.png'
-import dirDFH from '../assets/R3_04_df_H.png'
+import dirUBH from '../assets/ub_hold.png'
+import dirUH from '../assets/u_hold.png'
+import dirUFH from '../assets/uf_hold.png'
+import dirBH from '../assets/b_hold.png'
+import dirFH from '../assets/f_hold.png'
+import dirDBH from '../assets/db_hold.png'
+import dirDH from '../assets/d_hold.png'
+import dirDFH from '../assets/df_hold.png'
 
-import btn1 from '../assets/R1_01_0001.png'
-import btn2 from '../assets/R1_01_0002.png'
-import btn3 from '../assets/R1_01_0003.png'
-import btn4 from '../assets/R1_01_0004.png'
-import btn12 from '../assets/R1_02_0012.png'
-import btn13 from '../assets/R1_03_0013.png'
-import btn14 from '../assets/R1_04_0014.png'
-import btn23 from '../assets/R1_04_0023.png'
-import btn24 from '../assets/R1_03_0024.png'
-import btn34 from '../assets/R1_02_0034.png'
-import btn123 from '../assets/R1_05_0123.png'
-import btn124 from '../assets/R1_05_0124.png'
-import btn134 from '../assets/R1_05_0134.png'
-import btn234 from '../assets/R1_05_0234.png'
-import btn1234 from '../assets/R1_06_1234.png'
+import btn1 from '../assets/1.png'
+import btn2 from '../assets/2.png'
+import btn3 from '../assets/3.png'
+import btn4 from '../assets/4.png'
+import btn12 from '../assets/1+2.png'
+import btn13 from '../assets/1+3.png'
+import btn14 from '../assets/1+4.png'
+import btn23 from '../assets/2+3.png'
+import btn24 from '../assets/2+4.png'
+import btn34 from '../assets/3+4.png'
+import btn123 from '../assets/1+2+3.png'
+import btn124 from '../assets/1+2+4.png'
+import btn134 from '../assets/1+3+4.png'
+import btn234 from '../assets/2+3+4.png'
+import btn1234 from '../assets/1+2+3+4.png'
 
-import stateWS from '../assets/R5_03_WS.png'
-import stateWR from '../assets/R5_03_WR.png'
-import stateFC from '../assets/R5_02_FC.png'
-import stateBT from '../assets/R5_02_BT.png'
-import stateSS from '../assets/R5_05_SS.png'
-import stateSSL from '../assets/R5_05_SSL.png'
-import stateSSR from '../assets/R5_05_SSR.png'
-import stateCH from '../assets/R7_60_CH.png'
-import stateIWS from '../assets/R5_04_iWS.png'
-import stateCC from '../assets/R5_03_CC.png'
-import stateHeat from '../assets/R5_01_HEAT.png'
-import stateRage from '../assets/R5_01_RAGE.png'
-import stateTOR from '../assets/R9_TOR.png'
+import stateWS from '../assets/WS.png'
+import stateWR from '../assets/WR.png'
+import stateBT from '../assets/BT.png'
+import stateSS from '../assets/SS.png'
+import stateSSL from '../assets/SSL.png'
+import stateSSR from '../assets/SSR.png'
+import stateCH from '../assets/CH.png'
+import stateHeat from '../assets/HEAT.png'
+import stateRage from '../assets/RAGE.png'
+import stateTOR from '../assets/TOR.png'
 
-import nextR from '../assets/R4_02_next_R.png'
-import modJF from '../assets/R6_19_JF.png'
+import nextR from '../assets/next.png'
+import modJF from '../assets/jf.png'
 
 interface QuickInputProps {
   onAppend: (value: string) => void
@@ -81,14 +78,11 @@ const DIRECTION_LABELS: Record<string, string> = {
 const STATE_LABELS: Record<string, string> = {
   'WS': 'While Standing',
   'WR': 'While Running',
-  'FC': 'Full Crouch',
   'BT': 'Back Turned',
   'SS': 'Sidestep',
   'SSL': 'Sidestep Left',
   'SSR': 'Sidestep Right',
   'CH': 'Counter Hit',
-  'iWS': 'Instant While Standing',
-  'CC': 'Crouch Cancel',
   'HEAT': 'Heat State',
   'RAGE': 'Rage State',
   'TOR': 'Tornado',
@@ -252,21 +246,18 @@ function StatesPanel({ onAppend }: { onAppend: (v: string) => void }) {
   const states = [
     { value: 'WS', icon: stateWS },
     { value: 'WR', icon: stateWR },
-    { value: 'FC', icon: stateFC },
     { value: 'BT', icon: stateBT },
     { value: 'SS', icon: stateSS },
     { value: 'SSL', icon: stateSSL },
     { value: 'SSR', icon: stateSSR },
     { value: 'CH', icon: stateCH },
-    { value: 'iWS', icon: stateIWS },
-    { value: 'CC', icon: stateCC },
     { value: 'HEAT', icon: stateHeat },
     { value: 'RAGE', icon: stateRage },
     { value: 'TOR', icon: stateTOR },
   ]
 
   return (
-    <div className="flex flex-wrap justify-center gap-1.5 max-w-lg" role="group" aria-label="State modifiers">
+    <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="State modifiers">
       {states.map((state) => (
         <button
           key={state.value}

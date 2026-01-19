@@ -1,33 +1,42 @@
 import { useCallback } from 'react'
-import { downloadCanvas } from '../lib/renderer'
+import { downloadCanvas, renderForExport } from '../lib/renderer'
 import { copyCanvasToClipboard, copyTextToClipboard } from '../lib/clipboard'
+import { Token } from '../data/notation'
 
 interface ExportBarProps {
-  canvas: HTMLCanvasElement | null
+  tokens: Token[]
   notation: string
   hasErrors: boolean
   getShareableUrl: () => string
   showToast: (type: 'success' | 'error', message: string) => void
 }
 
-export function ExportBar({ canvas, notation, hasErrors, getShareableUrl, showToast }: ExportBarProps) {
-  const isDisabled = !notation || hasErrors
+export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showToast }: ExportBarProps) {
+  const isDisabled = !notation || hasErrors || tokens.length === 0
 
   const handleDownload = useCallback(async () => {
-    if (!canvas) return
+    if (tokens.length === 0) return
     try {
-      await downloadCanvas(canvas, `tekken-${Date.now()}.png`)
+      // Render at high resolution for export
+      const exportCanvas = await renderForExport(tokens, { exportScale: 4 })
+      await downloadCanvas(exportCanvas, `tekken-${Date.now()}.png`)
       showToast('success', 'Downloaded!')
     } catch {
       showToast('error', 'Download failed')
     }
-  }, [canvas, showToast])
+  }, [tokens, showToast])
 
   const handleCopyImage = useCallback(async () => {
-    if (!canvas) return
-    const success = await copyCanvasToClipboard(canvas)
-    showToast(success ? 'success' : 'error', success ? 'Image copied!' : 'Copy failed')
-  }, [canvas, showToast])
+    if (tokens.length === 0) return
+    try {
+      // Render at high resolution for clipboard
+      const exportCanvas = await renderForExport(tokens, { exportScale: 3 })
+      const success = await copyCanvasToClipboard(exportCanvas)
+      showToast(success ? 'success' : 'error', success ? 'Image copied!' : 'Copy failed')
+    } catch {
+      showToast('error', 'Copy failed')
+    }
+  }, [tokens, showToast])
 
   const handleCopyUrl = useCallback(async () => {
     if (!notation) return

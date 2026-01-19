@@ -9,7 +9,6 @@ import { preloadCommonIcons } from '../lib/renderer'
 import { UrlState } from '../lib/urlState'
 
 export default function App() {
-  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
   const {
@@ -30,10 +29,6 @@ export default function App() {
 
   useEffect(() => {
     preloadCommonIcons().catch(() => {})
-  }, [])
-
-  const handleCanvasReady = useCallback((c: HTMLCanvasElement) => {
-    setCanvas(c)
   }, [])
 
   const showToast = useCallback((type: 'success' | 'error', message: string) => {
@@ -63,15 +58,12 @@ export default function App() {
             errors={errors}
           />
 
-          <NotationDisplay
-            tokens={tokens}
-            onCanvasReady={handleCanvasReady}
-          />
+          <NotationDisplay tokens={tokens} />
 
           <QuickInput onAppend={appendNotation} />
 
           <ExportBar
-            canvas={canvas}
+            tokens={tokens}
             notation={notation}
             hasErrors={errors.length > 0}
             getShareableUrl={getShareableUrl}

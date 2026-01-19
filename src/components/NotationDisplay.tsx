@@ -5,10 +5,9 @@ import { tokensToString } from '../lib/parser'
 
 interface NotationDisplayProps {
   tokens: Token[]
-  onCanvasReady?: (canvas: HTMLCanvasElement) => void
 }
 
-export function NotationDisplay({ tokens, onCanvasReady }: NotationDisplayProps) {
+export function NotationDisplay({ tokens }: NotationDisplayProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [containerWidth, setContainerWidth] = useState(600)
@@ -41,11 +40,10 @@ export function NotationDisplay({ tokens, onCanvasReady }: NotationDisplayProps)
 
     try {
       await renderToCanvas(canvas, tokens, options)
-      onCanvasReady?.(canvas)
     } catch (err) {
       console.error('Failed to render notation:', err)
     }
-  }, [tokens, onCanvasReady, containerWidth])
+  }, [tokens, containerWidth])
 
   useEffect(() => {
     renderNotation()

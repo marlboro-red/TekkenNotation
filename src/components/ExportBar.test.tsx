@@ -3,10 +3,13 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { ExportBar } from './ExportBar'
 
 describe('ExportBar', () => {
-  const mockCanvas = document.createElement('canvas')
+  const mockTokens = [
+    { type: 'direction' as const, value: 'df', display: 'df' },
+    { type: 'button' as const, value: '2', display: '2' },
+  ]
 
   const defaultProps = {
-    canvas: mockCanvas,
+    tokens: mockTokens,
     notation: 'df+2',
     hasErrors: false,
     getShareableUrl: vi.fn(() => 'https://example.com?n=df%2B2'),
@@ -29,7 +32,7 @@ describe('ExportBar', () => {
   })
 
   it('should disable buttons when notation is empty', () => {
-    render(<ExportBar {...defaultProps} notation="" />)
+    render(<ExportBar {...defaultProps} notation="" tokens={[]} />)
 
     const downloadButton = screen.getByLabelText('Download as PNG image')
     expect(downloadButton).toBeDisabled()

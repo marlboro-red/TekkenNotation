@@ -8,16 +8,17 @@ export interface RenderOptions {
   scale: number
   maxWidth?: number
   lineSpacing: number
+  exportScale?: number
 }
 
 export const DEFAULT_RENDER_OPTIONS: RenderOptions = {
-  iconSize: 48,
-  spacing: 4,
-  padding: 16,
+  iconSize: 64,
+  spacing: 6,
+  padding: 20,
   backgroundColor: 'dark',
-  scale: typeof window !== 'undefined' ? window.devicePixelRatio || 2 : 2,
-  maxWidth: 600,
-  lineSpacing: 8,
+  scale: typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 2, 2) : 2,
+  maxWidth: 800,
+  lineSpacing: 10,
 }
 
 const MAX_CACHE_SIZE = 100
@@ -146,8 +147,8 @@ export async function renderToCanvas(
 
   ctx.scale(scale, scale)
 
-  ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
+  // Disable image smoothing for crisp icon rendering
+  ctx.imageSmoothingEnabled = false
 
   if (backgroundColor === 'dark') {
     ctx.fillStyle = '#111113'
@@ -227,6 +228,20 @@ export async function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 
 export function canvasToDataURL(canvas: HTMLCanvasElement): string {
   return canvas.toDataURL('image/png', 1.0)
+}
+
+export async function renderForExport(
+  tokens: Token[],
+  options: Partial<RenderOptions> = {}
+): Promise<HTMLCanvasElement> {
+  const exportCanvas = document.createElement('canvas')
+  const exportOpts = {
+    ...DEFAULT_RENDER_OPTIONS,
+    ...options,
+    scale: options.exportScale || 3, // Higher scale for exports
+  }
+  await renderToCanvas(exportCanvas, tokens, exportOpts)
+  return exportCanvas
 }
 
 export async function downloadCanvas(
