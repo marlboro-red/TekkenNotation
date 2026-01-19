@@ -40,8 +40,8 @@ export function NotationDisplay({ tokens }: NotationDisplayProps) {
 
     try {
       await renderToCanvas(canvas, tokens, options)
-    } catch (err) {
-      console.error('Failed to render notation:', err)
+    } catch {
+      // Render failure - canvas will remain blank
     }
   }, [tokens, containerWidth])
 

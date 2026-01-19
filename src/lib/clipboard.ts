@@ -25,7 +25,6 @@ export async function copyImageToClipboard(blob: Blob): Promise<boolean> {
     await navigator.clipboard.write([item])
     return true
   } catch {
-    console.warn('Image clipboard copy not supported in this browser')
     return false
   }
 }
