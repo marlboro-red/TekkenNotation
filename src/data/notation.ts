@@ -210,7 +210,7 @@ export const COMBO_BUTTONS = [
 ] as const
 export type ComboButton = typeof COMBO_BUTTONS[number]
 
-export const STATES = ['WS', 'WR', 'FC', 'SS', 'SSL', 'SSR', 'BT', 'CH', 'iWS', 'CC', 'HEAT', 'RAGE', 'SWL', 'SWR', 'hFC', 'qcf', 'qcb', 'hcf', 'hcb'] as const
+export const STATES = ['WS', 'WR', 'FC', 'SS', 'SSL', 'SSR', 'BT', 'CH', 'iWS', 'CC', 'HEAT', 'RAGE', 'SWL', 'SWR', 'hFC', 'qcf', 'qcb', 'hcf', 'hcb', 'KND'] as const
 export type State = typeof STATES[number]
 
 export const MODIFIERS = ['+', '~', ':'] as const
