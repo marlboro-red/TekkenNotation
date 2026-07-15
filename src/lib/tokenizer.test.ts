@@ -34,9 +34,10 @@ describe('Tokenizer', () => {
 
     it('should tokenize d,f as separate directions (not diagonal)', () => {
       const result = tokenize('d,f')
-      expect(result).toHaveLength(2)
+      expect(result).toHaveLength(3)
       expect(result[0]).toEqual({ type: 'DIRECTION', value: 'd', position: 0 })
-      expect(result[1]).toEqual({ type: 'DIRECTION', value: 'f', position: 2 })
+      expect(result[1]).toEqual({ type: 'COMMA', value: ',', position: 1 })
+      expect(result[2]).toEqual({ type: 'DIRECTION', value: 'f', position: 2 })
     })
 
     it('should distinguish between held and tap directions by case', () => {
@@ -331,20 +332,55 @@ describe('Tokenizer', () => {
   })
 
   describe('Comma Handling', () => {
-    it('should use comma to separate symbols (d,f is not df)', () => {
+    it('should emit a COMMA token (d,f is not df)', () => {
       const result = tokenize('d,f')
-      expect(result).toHaveLength(2)
+      expect(result).toHaveLength(3)
       expect(result[0].value).toBe('d')
-      expect(result[1].value).toBe('f')
+      expect(result[1].type).toBe('COMMA')
+      expect(result[2].value).toBe('f')
     })
 
     it('should allow d,f+2 notation', () => {
       const result = tokenize('d,f+2')
-      expect(result).toHaveLength(4)
+      expect(result).toHaveLength(5)
       expect(result[0].value).toBe('d')
-      expect(result[1].value).toBe('f')
-      expect(result[2].value).toBe('+')
-      expect(result[3].value).toBe('2')
+      expect(result[1].type).toBe('COMMA')
+      expect(result[2].value).toBe('f')
+      expect(result[3].value).toBe('+')
+      expect(result[4].value).toBe('2')
+    })
+  })
+
+  describe('Pattern Shadowing Regressions', () => {
+    it('should tokenize stances that start with a direction digraph', () => {
+      expect(tokenize('DBT')).toEqual([{ type: 'STATE', value: 'DBT', position: 0 }])
+      expect(tokenize('dbt')).toEqual([{ type: 'STATE', value: 'DBT', position: 0 }])
+      expect(tokenize('DFG')).toEqual([{ type: 'STATE', value: 'DFG', position: 0 }])
+      expect(tokenize('dfg')).toEqual([{ type: 'STATE', value: 'DFG', position: 0 }])
+    })
+
+    it('should tokenize SWL/SWR (not SW + leftover)', () => {
+      expect(tokenize('SWL')).toEqual([{ type: 'STATE', value: 'SWL', position: 0 }])
+      expect(tokenize('SWR')).toEqual([{ type: 'STATE', value: 'SWR', position: 0 }])
+      expect(tokenize('swl')).toEqual([{ type: 'STATE', value: 'SWL', position: 0 }])
+      expect(tokenize('swr')).toEqual([{ type: 'STATE', value: 'SWR', position: 0 }])
+    })
+
+    it('should accept lowercase r/h shorthands', () => {
+      expect(tokenize('r')[0]).toEqual({ type: 'STATE', value: 'RAGE', position: 0 })
+      expect(tokenize('h')[0]).toEqual({ type: 'STATE', value: 'HEAT', position: 0 })
+    })
+
+    it('should round-trip every named stance and state in both cases', async () => {
+      const { STANCES, STATES } = await import('../data/notation')
+      for (const name of [...STANCES, ...STATES]) {
+        for (const variant of [name, name.toLowerCase(), name.toUpperCase()]) {
+          const result = tokenize(variant)
+          expect(result, `tokenize(${JSON.stringify(variant)})`).toEqual([
+            { type: 'STATE', value: name, position: 0 },
+          ])
+        }
+      }
     })
   })
 

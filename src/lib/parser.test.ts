@@ -304,20 +304,49 @@ describe('Parser', () => {
   })
 
   describe('Comma Handling', () => {
-    it('should use comma to separate symbols (d,f is two directions)', () => {
+    it('should treat comma as a sequence separator (d,f is two directions)', () => {
       const result = parse('d,f')
-      expect(result.tokens).toHaveLength(2)
+      expect(result.tokens).toHaveLength(3)
       expect(result.tokens[0].value).toBe('d')
-      expect(result.tokens[1].value).toBe('f')
+      expect(result.tokens[1].type).toBe('separator')
+      expect(result.tokens[2].value).toBe('f')
     })
 
     it('should parse d,f+2 as d then f+2', () => {
       const result = parse('d,f+2')
-      expect(result.tokens).toHaveLength(4)
+      expect(result.tokens).toHaveLength(5)
       expect(result.tokens[0].value).toBe('d')
-      expect(result.tokens[1].value).toBe('f')
-      expect(result.tokens[2].value).toBe('+')
-      expect(result.tokens[3].value).toBe('2')
+      expect(result.tokens[1].type).toBe('separator')
+      expect(result.tokens[2].value).toBe('f')
+      expect(result.tokens[3].value).toBe('+')
+      expect(result.tokens[4].value).toBe('2')
+    })
+
+    it('should render hit strings like df+1,2 with a separator', () => {
+      const result = parse('df+1,2')
+      expect(result.tokens.map(t => t.type)).toEqual([
+        'direction', 'modifier', 'button', 'separator', 'button',
+      ])
+    })
+
+    it('should collapse comma followed by space into one separator', () => {
+      const result = parse('1, 2')
+      expect(result.tokens.filter(t => t.type === 'separator')).toHaveLength(1)
+    })
+  })
+
+  describe('Slide Marker Preservation', () => {
+    it('should keep ~ between directions (b~db backdash cancel)', () => {
+      const result = parse('b~db')
+      expect(result.tokens).toHaveLength(3)
+      expect(result.tokens[0].value).toBe('b')
+      expect(result.tokens[1]).toMatchObject({ type: 'modifier', value: '~' })
+      expect(result.tokens[2].value).toBe('db')
+    })
+
+    it('should keep ~ after a state (SS~b)', () => {
+      const result = parse('SS~b')
+      expect(result.tokens.map(t => t.value)).toEqual(['SS', '~', 'b'])
     })
   })
 

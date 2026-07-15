@@ -10,34 +10,35 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
       textArea.style.left = '-9999px'
       document.body.appendChild(textArea)
       textArea.select()
-      document.execCommand('copy')
+      const succeeded = document.execCommand('copy')
       document.body.removeChild(textArea)
-      return true
+      return succeeded
     } catch {
       return false
     }
   }
 }
 
-export async function copyImageToClipboard(blob: Blob): Promise<boolean> {
+/**
+ * Copies a PNG blob (or a pending blob) to the clipboard. Prefer passing a
+ * Promise<Blob>: Safari only allows clipboard.write within the original user
+ * gesture, so the ClipboardItem must be constructed before any await.
+ */
+export async function copyImageToClipboard(blob: Blob | Promise<Blob>): Promise<boolean> {
   try {
     const item = new ClipboardItem({ 'image/png': blob })
     await navigator.clipboard.write([item])
     return true
   } catch {
-    return false
+    // Older Chromium versions reject promise-valued ClipboardItems; retry
+    // with the resolved blob.
+    try {
+      const resolved = await blob
+      const item = new ClipboardItem({ 'image/png': resolved })
+      await navigator.clipboard.write([item])
+      return true
+    } catch {
+      return false
+    }
   }
-}
-
-export async function copyCanvasToClipboard(canvas: HTMLCanvasElement): Promise<boolean> {
-  return new Promise((resolve) => {
-    canvas.toBlob(async (blob) => {
-      if (blob) {
-        const success = await copyImageToClipboard(blob)
-        resolve(success)
-      } else {
-        resolve(false)
-      }
-    }, 'image/png')
-  })
 }

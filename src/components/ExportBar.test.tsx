@@ -38,15 +38,15 @@ describe('ExportBar', () => {
     expect(downloadButton).toBeDisabled()
   })
 
-  it('should disable buttons when notation has errors', () => {
+  it('should disable image buttons when notation has errors, but keep text/URL copy enabled', () => {
     render(<ExportBar {...defaultProps} hasErrors={true} />)
 
     const downloadButton = screen.getByLabelText('Download as PNG image')
     expect(downloadButton).toBeDisabled()
-
     expect(screen.getByLabelText('Copy image to clipboard')).toBeDisabled()
-    expect(screen.getByLabelText('Copy shareable URL to clipboard')).toBeDisabled()
-    expect(screen.getByLabelText('Copy notation text to clipboard')).toBeDisabled()
+
+    expect(screen.getByLabelText('Copy shareable URL to clipboard')).not.toBeDisabled()
+    expect(screen.getByLabelText('Copy notation text to clipboard')).not.toBeDisabled()
   })
 
   it('should enable buttons when notation exists', () => {

@@ -1,5 +1,5 @@
-import { useState, useCallback, useMemo } from 'react'
-import { Token } from '../data/notation'
+import { useState, useCallback, useMemo, useRef } from 'react'
+import { Token, STANCES, STATES, COMBO_BUTTONS } from '../data/notation'
 import { parse, ParseResult } from '../lib/parser'
 
 export interface UseNotationReturn {
@@ -9,11 +9,24 @@ export interface UseNotationReturn {
   setNotation: (value: string) => void
   appendNotation: (value: string) => void
   clearNotation: () => void
+  restoreNotation: () => void
   backspace: () => void
 }
 
+// Multi-character inputs deleted as a unit by backspace, derived from the same
+// tables the tokenizer matches against. Longest-first so 1+2+3+4 wins over 1+2
+// and SSL wins over SS.
+const MULTI_CHAR_PATTERNS: string[] = [
+  ...COMBO_BUTTONS,
+  ...STANCES,
+  ...STATES,
+  'df', 'db', 'uf', 'ub',
+  'T!',
+].sort((a, b) => b.length - a.length)
+
 export function useNotation(initialValue: string = ''): UseNotationReturn {
   const [notation, setNotationState] = useState(initialValue)
+  const lastClearedRef = useRef('')
 
   const parseResult = useMemo(() => parse(notation), [notation])
 
@@ -39,30 +52,39 @@ export function useNotation(initialValue: string = ''): UseNotationReturn {
   }, [])
 
   const clearNotation = useCallback(() => {
-    setNotationState('')
+    setNotationState((prev) => {
+      if (prev) lastClearedRef.current = prev
+      return ''
+    })
+  }, [])
+
+  const restoreNotation = useCallback(() => {
+    setNotationState((prev) => (prev === '' ? lastClearedRef.current : prev))
   }, [])
 
   const backspace = useCallback(() => {
     setNotationState((prev) => {
       if (prev.length === 0) return prev
 
-      const multiCharPatterns = [
-        'd/f', 'd/b', 'u/f', 'u/b',
-        'WS', 'WR', 'FC', 'SS', 'SSL', 'SSR', 'BT', 'CH', 'iWS',
-        'qcf', 'qcb', 'hcf', 'hcb',
-        '1+2+3+4', '1+2+3', '1+2+4', '1+3+4', '2+3+4',
-        '1+2', '1+3', '1+4', '2+3', '2+4', '3+4',
-      ]
+      const lower = prev.toLowerCase()
+      let result: string | null = null
 
-      for (const pattern of multiCharPatterns) {
-        if (prev.toLowerCase().endsWith(pattern.toLowerCase())) {
-          const result = prev.slice(0, -pattern.length)
-          return result.endsWith(' ') ? result.slice(0, -1) : result
+      for (const pattern of MULTI_CHAR_PATTERNS) {
+        if (lower.endsWith(pattern.toLowerCase())) {
+          result = prev.slice(0, -pattern.length)
+          break
         }
       }
 
-      const result = prev.slice(0, -1)
-      return result.endsWith(' ') ? result.slice(0, -1) : result
+      if (result === null) {
+        result = prev.slice(0, -1)
+      }
+
+      while (result.endsWith(' ') || result.endsWith(',')) {
+        result = result.slice(0, -1)
+      }
+
+      return result
     })
   }, [])
 
@@ -73,6 +95,7 @@ export function useNotation(initialValue: string = ''): UseNotationReturn {
     setNotation,
     appendNotation,
     clearNotation,
+    restoreNotation,
     backspace,
   }
 }
