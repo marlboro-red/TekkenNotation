@@ -63,7 +63,7 @@ export function parse(input: string): ParseResult {
         break
 
       case 'TILDE':
-        tokens.push({ type: 'modifier', value: '~', display: '~' } as Token)
+        tokens.push(createToken('modifier', '~'))
         i++
         break
 
@@ -73,6 +73,7 @@ export function parse(input: string): ParseResult {
         break
 
       case 'SPACE':
+      case 'COMMA':
         tokens.push(createToken('separator', ','))
         i++
         break
@@ -175,8 +176,10 @@ function postProcessTokens(tokens: Token[]): Token[] {
         expanded.push(createToken(nextToken.type, nextToken.value))
         expanded.push(createToken('hold', ']'))
         i++
+        continue
       }
-      continue
+      // Not a button piano input (e.g. b~db, SS~b): keep the slide marker
+      // visible instead of silently dropping it.
     }
 
     expanded.push(token)

@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { downloadCanvas, renderForExport } from '../lib/renderer'
-import { copyCanvasToClipboard, copyTextToClipboard } from '../lib/clipboard'
+import { canvasToBlob, downloadCanvas, renderForExport } from '../lib/renderer'
+import { copyImageToClipboard, copyTextToClipboard } from '../lib/clipboard'
 import { Token } from '../data/notation'
 
 interface ExportBarProps {
@@ -12,7 +12,9 @@ interface ExportBarProps {
 }
 
 export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showToast }: ExportBarProps) {
-  const isDisabled = !notation || hasErrors || tokens.length === 0
+  // Image actions need a clean parse; copying the raw text or URL does not
+  const imageDisabled = hasErrors || tokens.length === 0
+  const textDisabled = !notation
 
   const handleDownload = useCallback(async () => {
     if (tokens.length === 0) return
@@ -29,9 +31,10 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
   const handleCopyImage = useCallback(async () => {
     if (tokens.length === 0) return
     try {
-      // Render at high resolution for clipboard
-      const exportCanvas = await renderForExport(tokens, { exportScale: 3 })
-      const success = await copyCanvasToClipboard(exportCanvas)
+      // Pass the pending blob so the clipboard write starts inside the click
+      // gesture (required by Safari), while rendering at high resolution
+      const blobPromise = renderForExport(tokens, { exportScale: 3 }).then(canvasToBlob)
+      const success = await copyImageToClipboard(blobPromise)
       showToast(success ? 'success' : 'error', success ? 'Image copied!' : 'Copy failed')
     } catch {
       showToast('error', 'Copy failed')
@@ -54,7 +57,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
     <div className="flex items-center justify-center gap-3" role="group" aria-label="Export options">
       <button
         onClick={handleDownload}
-        disabled={isDisabled}
+        disabled={imageDisabled}
         className="btn-primary flex items-center gap-2"
         aria-label="Download as PNG image"
       >
@@ -65,7 +68,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
       <div className="flex items-center gap-1">
         <button
           onClick={handleCopyImage}
-          disabled={isDisabled}
+          disabled={imageDisabled}
           className="btn-icon"
           aria-label="Copy image to clipboard"
         >
@@ -74,7 +77,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
 
         <button
           onClick={handleCopyUrl}
-          disabled={isDisabled}
+          disabled={textDisabled}
           className="btn-icon"
           aria-label="Copy shareable URL to clipboard"
         >
@@ -83,7 +86,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
 
         <button
           onClick={handleCopyText}
-          disabled={isDisabled}
+          disabled={textDisabled}
           className="btn-icon"
           aria-label="Copy notation text to clipboard"
         >

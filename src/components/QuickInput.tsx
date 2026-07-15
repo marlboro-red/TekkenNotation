@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import dirUB from '../assets/ub.png'
 import dirU from '../assets/u.png'
@@ -51,6 +51,7 @@ import modJF from '../assets/jf.png'
 
 interface QuickInputProps {
   onAppend: (value: string) => void
+  onBackspace: () => void
 }
 
 type Tab = 'directions' | 'attacks' | 'states' | 'modifiers'
@@ -88,8 +89,9 @@ const STATE_LABELS: Record<string, string> = {
   'TOR': 'Tornado',
 }
 
-export function QuickInput({ onAppend }: QuickInputProps) {
+export function QuickInput({ onAppend, onBackspace }: QuickInputProps) {
   const [activeTab, setActiveTab] = useState<Tab>('directions')
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'directions', label: 'Directions' },
@@ -98,21 +100,49 @@ export function QuickInput({ onAppend }: QuickInputProps) {
     { id: 'modifiers', label: 'Modifiers' },
   ]
 
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number | null = null
+    if (e.key === 'ArrowRight') next = (index + 1) % tabs.length
+    else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length
+    else if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = tabs.length - 1
+
+    if (next !== null) {
+      e.preventDefault()
+      setActiveTab(tabs[next].id)
+      tabRefs.current[next]?.focus()
+    }
+  }
+
   return (
     <div className="card p-4 space-y-4">
-      <div className="flex gap-1 p-1 bg-white/[0.03] rounded-xl" role="tablist" aria-label="Input categories">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={activeTab === tab.id ? 'tab-btn-active' : 'tab-btn-inactive'}
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            aria-controls={`panel-${tab.id}`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex items-center gap-2">
+        <div className="flex flex-1 gap-1 p-1 bg-white/[0.03] rounded-xl" role="tablist" aria-label="Input categories">
+          {tabs.map((tab, index) => (
+            <button
+              key={tab.id}
+              ref={(el) => { tabRefs.current[index] = el }}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, index)}
+              className={activeTab === tab.id ? 'tab-btn-active' : 'tab-btn-inactive'}
+              role="tab"
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`panel-${tab.id}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={onBackspace}
+          className="btn-icon"
+          aria-label="Delete last input"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+          </svg>
+        </button>
       </div>
 
       <div className="min-h-[140px] flex items-center justify-center py-2">

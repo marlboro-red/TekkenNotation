@@ -1,6 +1,6 @@
-import { useEffect, useRef, useCallback, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Token } from '../data/notation'
-import { renderToCanvas, RenderOptions } from '../lib/renderer'
+import { drawNotation, loadIconsForTokens } from '../lib/renderer'
 import { tokensToString } from '../lib/parser'
 
 interface NotationDisplayProps {
@@ -17,8 +17,10 @@ export function NotationDisplay({ tokens }: NotationDisplayProps) {
     if (!container) return
 
     const updateWidth = () => {
-      const width = container.clientWidth - 48
-      setContainerWidth(Math.max(width, 200))
+      const styles = window.getComputedStyle(container)
+      const horizontalPadding =
+        (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0)
+      setContainerWidth(Math.max(container.clientWidth - horizontalPadding, 200))
     }
 
     updateWidth()
@@ -29,25 +31,31 @@ export function NotationDisplay({ tokens }: NotationDisplayProps) {
     return () => resizeObserver.disconnect()
   }, [])
 
-  const renderNotation = useCallback(async () => {
-    const canvas = canvasRef.current
-    if (!canvas || tokens.length === 0) return
+  useEffect(() => {
+    if (tokens.length === 0) return
 
-    const options: Partial<RenderOptions> = {
-      backgroundColor: 'dark',
-      maxWidth: containerWidth,
-    }
+    // Icons load asynchronously; the cancelled flag plus the synchronous draw
+    // ensure a stale render can never paint over a newer one.
+    let cancelled = false
 
-    try {
-      await renderToCanvas(canvas, tokens, options)
-    } catch {
-      // Render failure - canvas will remain blank
+    ;(async () => {
+      try {
+        const icons = await loadIconsForTokens(tokens)
+        const canvas = canvasRef.current
+        if (cancelled || !canvas) return
+        drawNotation(canvas, tokens, icons, {
+          backgroundColor: 'dark',
+          maxWidth: containerWidth,
+        })
+      } catch {
+        // Render failure - canvas will remain blank
+      }
+    })()
+
+    return () => {
+      cancelled = true
     }
   }, [tokens, containerWidth])
-
-  useEffect(() => {
-    renderNotation()
-  }, [renderNotation])
 
   const notationText = tokens.length > 0 ? tokensToString(tokens) : ''
 

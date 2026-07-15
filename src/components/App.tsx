@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { NotationInput } from './NotationInput'
 import { NotationDisplay } from './NotationDisplay'
 import { QuickInput } from './QuickInput'
@@ -8,8 +8,16 @@ import { useUrlSync } from '../hooks/useUrlSync'
 import { preloadCommonIcons } from '../lib/renderer'
 import { UrlState } from '../lib/urlState'
 
+interface Toast {
+  id: number
+  type: 'success' | 'error'
+  message: string
+}
+
 export default function App() {
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
+  const toastIdRef = useRef(0)
+  const toastTimerRef = useRef<number | null>(null)
 
   const {
     notation,
@@ -18,6 +26,8 @@ export default function App() {
     setNotation,
     appendNotation,
     clearNotation,
+    restoreNotation,
+    backspace,
   } = useNotation('')
 
   const { getShareableUrl } = useUrlSync({
@@ -32,8 +42,19 @@ export default function App() {
   }, [])
 
   const showToast = useCallback((type: 'success' | 'error', message: string) => {
-    setToast({ type, message })
-    setTimeout(() => setToast(null), 2000)
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+    }
+    setToast({ id: ++toastIdRef.current, type, message })
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2000)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current)
+      }
+    }
   }, [])
 
   return (
@@ -55,12 +76,13 @@ export default function App() {
             value={notation}
             onChange={setNotation}
             onClear={clearNotation}
+            onRestore={restoreNotation}
             errors={errors}
           />
 
           <NotationDisplay tokens={tokens} />
 
-          <QuickInput onAppend={appendNotation} />
+          <QuickInput onAppend={appendNotation} onBackspace={backspace} />
 
           <ExportBar
             tokens={tokens}
@@ -74,7 +96,8 @@ export default function App() {
 
       {toast && (
         <div
-          role="alert"
+          key={toast.id}
+          role="status"
           aria-live="polite"
           aria-atomic="true"
           className={toast.type === 'success' ? 'toast-success' : 'toast-error'}

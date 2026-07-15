@@ -4,6 +4,12 @@ Audit of bugs, performance issues, and UI issues. Verified against the actual ru
 (all 140 existing tests pass; `tsc`, `eslint`, and `vite build` are clean — findings below are
 issues the current test suite does not cover).
 
+> **Status: all findings below have been fixed** in the follow-up commits on this branch,
+> with regression tests added (154 tests passing) and the fixes verified end-to-end in a
+> real browser. The one intentional behavior change: commas now render as sequence
+> separators (B4/U2), and export text/URL copying stays enabled when the notation has
+> parse errors (U3).
+
 ---
 
 ## 1. Bugs (correctness)

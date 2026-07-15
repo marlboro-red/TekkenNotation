@@ -146,6 +146,68 @@ describe('useNotation', () => {
 
       expect(result.current.notation).toBe('')
     })
+
+    it('should remove stance names as a unit', () => {
+      const { result } = renderHook(() => useNotation('HEAT'))
+
+      act(() => {
+        result.current.backspace()
+      })
+
+      expect(result.current.notation).toBe('')
+    })
+
+    it('should remove a trailing separator along with the deleted input', () => {
+      const { result } = renderHook(() => useNotation('df,SSL'))
+
+      act(() => {
+        result.current.backspace()
+      })
+
+      expect(result.current.notation).toBe('df')
+    })
+
+    it('should remove combo buttons as a unit', () => {
+      const { result } = renderHook(() => useNotation('f,1+2'))
+
+      act(() => {
+        result.current.backspace()
+      })
+
+      expect(result.current.notation).toBe('f')
+    })
+  })
+
+  describe('restoreNotation', () => {
+    it('should restore the last cleared notation', () => {
+      const { result } = renderHook(() => useNotation('df+2'))
+
+      act(() => {
+        result.current.clearNotation()
+      })
+      expect(result.current.notation).toBe('')
+
+      act(() => {
+        result.current.restoreNotation()
+      })
+      expect(result.current.notation).toBe('df+2')
+    })
+
+    it('should not overwrite existing notation', () => {
+      const { result } = renderHook(() => useNotation('df+2'))
+
+      act(() => {
+        result.current.clearNotation()
+      })
+      act(() => {
+        result.current.setNotation('WS+4')
+      })
+      act(() => {
+        result.current.restoreNotation()
+      })
+
+      expect(result.current.notation).toBe('WS+4')
+    })
   })
 
   describe('error handling', () => {

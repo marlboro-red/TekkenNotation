@@ -11,18 +11,63 @@ export interface RenderOptions {
   exportScale?: number
 }
 
+export function getDeviceScale(): number {
+  return typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 2, 2) : 2
+}
+
 export const DEFAULT_RENDER_OPTIONS: RenderOptions = {
   iconSize: 64,
   spacing: 6,
   padding: 20,
   backgroundColor: 'dark',
-  scale: typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 2, 2) : 2,
+  scale: 2,
   maxWidth: 800,
   lineSpacing: 10,
 }
 
-const MAX_CACHE_SIZE = 100
-const iconCache = new Map<string, HTMLImageElement>()
+export type IconMap = Map<string, HTMLImageElement | null>
+
+// Caches the load promise (not just the element) so concurrent renders share
+// a single request per icon.
+const iconCache = new Map<string, Promise<HTMLImageElement>>()
+
+function loadIcon(path: string): Promise<HTMLImageElement> {
+  const cached = iconCache.get(path)
+  if (cached) return cached
+
+  const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`Failed to load icon: ${path}`))
+    img.src = path
+  })
+  // Evict failed loads so a transient error can be retried on the next render
+  promise.catch(() => iconCache.delete(path))
+  iconCache.set(path, promise)
+  return promise
+}
+
+/**
+ * Loads every icon a token list needs, in parallel. Failed loads map to null
+ * so drawing can fall back to text.
+ */
+export async function loadIconsForTokens(tokens: Token[]): Promise<IconMap> {
+  const paths = [...new Set(
+    tokens.map((t) => t.iconPath).filter((p): p is string => Boolean(p))
+  )]
+  const icons: IconMap = new Map()
+  await Promise.all(
+    paths.map(async (path) => {
+      icons.set(path, await loadIcon(path).catch(() => null))
+    })
+  )
+  return icons
+}
+
+export async function preloadCommonIcons(): Promise<void> {
+  const commonPaths = Object.values(ICON_PATHS).slice(0, 20)
+  await Promise.all(commonPaths.map((p) => loadIcon(p).catch(() => null)))
+}
 
 function getIconWidth(token: Token, iconSize: number): number {
   if (token.type === 'combo_button') {
@@ -38,31 +83,6 @@ function getIconWidth(token: Token, iconSize: number): number {
     return iconSize * 0.5
   }
   return iconSize
-}
-
-async function loadIcon(path: string): Promise<HTMLImageElement> {
-  if (iconCache.has(path)) {
-    return iconCache.get(path)!
-  }
-
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => {
-      if (iconCache.size >= MAX_CACHE_SIZE) {
-        const firstKey = iconCache.keys().next().value
-        if (firstKey) iconCache.delete(firstKey)
-      }
-      iconCache.set(path, img)
-      resolve(img)
-    }
-    img.onerror = () => reject(new Error(`Failed to load icon: ${path}`))
-    img.src = path
-  })
-}
-
-export async function preloadCommonIcons(): Promise<void> {
-  const commonPaths = Object.values(ICON_PATHS).slice(0, 20)
-  await Promise.all(commonPaths.map(p => loadIcon(p).catch(() => null)))
 }
 
 interface Line {
@@ -100,34 +120,42 @@ function calculateLines(tokens: Token[], options: RenderOptions): Line[] {
   return lines
 }
 
-export function calculateCanvasWidth(tokens: Token[], options: RenderOptions): number {
-  const { padding, scale, maxWidth } = options
-  const lines = calculateLines(tokens, options)
+function lineMetrics(lines: Line[], options: RenderOptions): { width: number; height: number } {
+  const { iconSize, padding, lineSpacing, maxWidth } = options
 
-  if (lines.length === 0) return padding * 2 * scale
+  if (lines.length === 0) {
+    return { width: padding * 2, height: iconSize + padding * 2 }
+  }
 
-  const maxLineWidth = Math.max(...lines.map(l => l.width))
+  const maxLineWidth = Math.max(...lines.map((l) => l.width))
   const width = Math.min(maxLineWidth + padding * 2, maxWidth || Infinity)
+  const height = padding * 2 + lines.length * iconSize + (lines.length - 1) * lineSpacing
 
-  return width * scale
+  return { width, height }
+}
+
+export function calculateCanvasWidth(tokens: Token[], options: RenderOptions): number {
+  return lineMetrics(calculateLines(tokens, options), options).width * options.scale
 }
 
 export function calculateCanvasHeight(tokens: Token[], options: RenderOptions): number {
-  const { iconSize, padding, scale, lineSpacing } = options
-  const lines = calculateLines(tokens, options)
-
-  if (lines.length === 0) return (iconSize + padding * 2) * scale
-
-  const height = padding * 2 + lines.length * iconSize + (lines.length - 1) * lineSpacing
-  return height * scale
+  return lineMetrics(calculateLines(tokens, options), options).height * options.scale
 }
 
-export async function renderToCanvas(
+/**
+ * Draws tokens onto a canvas synchronously using pre-loaded icons, so
+ * overlapping renders can never interleave mid-draw. Use loadIconsForTokens()
+ * to obtain the icon map (or renderToCanvas() for the combined async version).
+ */
+export function drawNotation(
   canvas: HTMLCanvasElement,
   tokens: Token[],
+  icons: IconMap,
   options: Partial<RenderOptions> = {}
-): Promise<void> {
-  const opts = { ...DEFAULT_RENDER_OPTIONS, ...options }
+): void {
+  // devicePixelRatio is read per-draw (not at module load) so browser zoom or
+  // moving between monitors doesn't leave a stale scale.
+  const opts: RenderOptions = { ...DEFAULT_RENDER_OPTIONS, scale: getDeviceScale(), ...options }
   const { iconSize, spacing, padding, backgroundColor, scale, lineSpacing } = opts
 
   const ctx = canvas.getContext('2d')
@@ -136,9 +164,7 @@ export async function renderToCanvas(
   }
 
   const lines = calculateLines(tokens, opts)
-
-  const width = calculateCanvasWidth(tokens, opts) / scale
-  const height = calculateCanvasHeight(tokens, opts) / scale
+  const { width, height } = lineMetrics(lines, opts)
 
   canvas.width = width * scale
   canvas.height = height * scale
@@ -147,8 +173,9 @@ export async function renderToCanvas(
 
   ctx.scale(scale, scale)
 
-  // Disable image smoothing for crisp icon rendering
-  ctx.imageSmoothingEnabled = false
+  // Icons are downscaled from larger sources; smoothing keeps edges clean
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
 
   if (backgroundColor === 'dark') {
     ctx.fillStyle = '#111113'
@@ -165,22 +192,17 @@ export async function renderToCanvas(
 
     for (const token of line.tokens) {
       const tokenWidth = getIconWidth(token, iconSize)
-      const iconPath = token.iconPath
+      const img = token.iconPath ? icons.get(token.iconPath) : null
 
-      if (iconPath) {
-        try {
-          const img = await loadIcon(iconPath)
-          const aspectRatio = img.width / img.height
-          const drawWidth = tokenWidth
-          const drawHeight = iconSize
-          const adjustedWidth = Math.min(drawWidth, drawHeight * aspectRatio)
-          const adjustedHeight = adjustedWidth / aspectRatio
-          const offsetX = (tokenWidth - adjustedWidth) / 2
-          const offsetY = (iconSize - adjustedHeight) / 2
-          ctx.drawImage(img, x + offsetX, y + offsetY, adjustedWidth, adjustedHeight)
-        } catch {
-          drawTokenText(ctx, token, x, y, tokenWidth, iconSize, backgroundColor)
-        }
+      if (img) {
+        const aspectRatio = img.width / img.height
+        const drawWidth = tokenWidth
+        const drawHeight = iconSize
+        const adjustedWidth = Math.min(drawWidth, drawHeight * aspectRatio)
+        const adjustedHeight = adjustedWidth / aspectRatio
+        const offsetX = (tokenWidth - adjustedWidth) / 2
+        const offsetY = (iconSize - adjustedHeight) / 2
+        ctx.drawImage(img, x + offsetX, y + offsetY, adjustedWidth, adjustedHeight)
       } else {
         drawTokenText(ctx, token, x, y, tokenWidth, iconSize, backgroundColor)
       }
@@ -190,6 +212,15 @@ export async function renderToCanvas(
 
     y += iconSize + lineSpacing
   }
+}
+
+export async function renderToCanvas(
+  canvas: HTMLCanvasElement,
+  tokens: Token[],
+  options: Partial<RenderOptions> = {}
+): Promise<void> {
+  const icons = await loadIconsForTokens(tokens)
+  drawNotation(canvas, tokens, icons, options)
 }
 
 function drawTokenText(
@@ -204,7 +235,7 @@ function drawTokenText(
   const textColor = background === 'light' ? '#18181b' : '#3b82f6'
 
   ctx.fillStyle = textColor
-  ctx.font = 'bold 20px Inter, system-ui, sans-serif'
+  ctx.font = `bold ${Math.round(height * 0.3)}px Inter, system-ui, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(token.display, x + width / 2, y + height / 2)
@@ -236,7 +267,6 @@ export async function renderForExport(
 ): Promise<HTMLCanvasElement> {
   const exportCanvas = document.createElement('canvas')
   const exportOpts = {
-    ...DEFAULT_RENDER_OPTIONS,
     ...options,
     scale: options.exportScale || 3, // Higher scale for exports
   }

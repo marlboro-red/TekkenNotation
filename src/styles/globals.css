@@ -4,16 +4,7 @@
 
 :root {
   --bg-base: #0a0a0b;
-  --bg-card: #111113;
-  --bg-elevated: #18181b;
-  --bg-hover: #1f1f23;
   --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
-  --accent: #3b82f6;
-  --accent-soft: #3b82f6/10;
-  --border: #ffffff08;
-  --border-hover: #ffffff15;
 }
 
 * {
@@ -94,11 +85,6 @@ body {
            hover:bg-white/[0.06] hover:border-white/[0.1]
            active:scale-95 transition-all duration-150
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113];
-  }
-
-  .sr-only {
-    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
-    clip: rect(0, 0, 0, 0);
   }
 
   .toast {
