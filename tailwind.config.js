@@ -9,6 +9,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'SF Mono', 'Consolas', 'monospace'],
+        display: ['Chakra Petch', 'Inter', 'system-ui', 'sans-serif'],
       },
     },
   },

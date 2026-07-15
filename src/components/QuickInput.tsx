@@ -115,9 +115,13 @@ export function QuickInput({ onAppend, onBackspace }: QuickInputProps) {
   }
 
   return (
-    <div className="card p-4 space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="flex flex-1 gap-1 p-1 bg-white/[0.03] rounded-xl" role="tablist" aria-label="Input categories">
+    <div className="panel p-5 space-y-5">
+      <div className="flex items-center gap-3">
+        <div
+          className="flex flex-1 min-w-0 gap-1 border-b border-white/[0.06]"
+          role="tablist"
+          aria-label="Input categories"
+        >
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
@@ -136,8 +140,9 @@ export function QuickInput({ onAppend, onBackspace }: QuickInputProps) {
         </div>
         <button
           onClick={onBackspace}
-          className="btn-icon"
+          className="btn-icon shrink-0"
           aria-label="Delete last input"
+          title="Delete last input"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
@@ -145,7 +150,7 @@ export function QuickInput({ onAppend, onBackspace }: QuickInputProps) {
         </button>
       </div>
 
-      <div className="min-h-[140px] flex items-center justify-center py-2">
+      <div className="min-h-[150px] flex items-center justify-center py-2">
         <div id="panel-directions" role="tabpanel" aria-label="Directions" hidden={activeTab !== 'directions'}>
           {activeTab === 'directions' && <DirectionsPanel onAppend={onAppend} />}
         </div>
@@ -177,15 +182,15 @@ function DirectionsPanel({ onAppend }: { onAppend: (v: string) => void }) {
   ]
 
   return (
-    <div className="flex gap-6" role="group" aria-label="Directional inputs">
+    <div className="flex flex-wrap justify-center gap-8" role="group" aria-label="Directional inputs">
       <div>
-        <div className="text-xs text-zinc-500 text-center mb-2">Tap</div>
-        <div className="inline-grid grid-cols-3 gap-1.5">
+        <span className="pad-group-label">Tap</span>
+        <div className="inline-grid grid-cols-3 gap-2">
           {directions.flat().map((dir) => (
             <button
               key={dir.value}
               onClick={() => onAppend(dir.value)}
-              className="quick-btn w-14 h-14"
+              className="quick-btn-round w-14 h-14"
               aria-label={DIRECTION_LABELS[dir.value]}
             >
               <img src={dir.icon} alt="" className="w-9 h-9 object-contain" aria-hidden="true" />
@@ -195,14 +200,14 @@ function DirectionsPanel({ onAppend }: { onAppend: (v: string) => void }) {
       </div>
 
       <div>
-        <div className="text-xs text-zinc-500 text-center mb-2">Hold</div>
-        <div className="inline-grid grid-cols-3 gap-1.5">
+        <span className="pad-group-label pad-group-label-accent">Hold</span>
+        <div className="inline-grid grid-cols-3 gap-2">
           {heldDirections.flat().map((dir, idx) => (
             dir ? (
               <button
                 key={dir.value}
                 onClick={() => onAppend(dir.value)}
-                className="quick-btn w-14 h-14"
+                className="quick-btn-round w-14 h-14"
                 aria-label={DIRECTION_LABELS[dir.value]}
               >
                 <img src={dir.icon} alt="" className="w-9 h-9 object-contain" aria-hidden="true" />
@@ -240,14 +245,14 @@ function AttacksPanel({ onAppend }: { onAppend: (v: string) => void }) {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex justify-center">
-        <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Attack buttons">
+        <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Attack buttons">
           {buttons.map((btn) => (
             <button
               key={btn.value}
               onClick={() => onAppend(btn.value)}
-              className="quick-btn w-16 h-16"
+              className="quick-btn-round w-16 h-16"
               aria-label={`Button ${btn.value}: ${btn.label}`}
             >
               <img src={btn.icon} alt="" className="w-11 h-11 object-contain" aria-hidden="true" />
@@ -261,7 +266,7 @@ function AttacksPanel({ onAppend }: { onAppend: (v: string) => void }) {
           <button
             key={combo.value}
             onClick={() => onAppend(combo.value)}
-            className="quick-btn h-11 px-2"
+            className="quick-btn h-11 px-2.5"
             aria-label={`Button combination ${combo.value}`}
           >
             <img src={combo.icon} alt="" className="h-7 object-contain" aria-hidden="true" />

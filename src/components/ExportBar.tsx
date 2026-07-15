@@ -54,15 +54,16 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
   }, [notation, showToast])
 
   return (
-    <div className="flex items-center justify-center gap-3" role="group" aria-label="Export options">
+    <div className="flex items-center justify-between gap-3 pt-1" role="group" aria-label="Export options">
       <button
         onClick={handleDownload}
         disabled={imageDisabled}
         className="btn-primary flex items-center gap-2"
         aria-label="Download as PNG image"
+        title="Download as PNG image"
       >
         <DownloadIcon />
-        <span>Download</span>
+        <span>Download PNG</span>
       </button>
 
       <div className="flex items-center gap-1">
@@ -71,6 +72,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
           disabled={imageDisabled}
           className="btn-icon"
           aria-label="Copy image to clipboard"
+          title="Copy image to clipboard"
         >
           <ImageIcon />
         </button>
@@ -80,6 +82,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
           disabled={textDisabled}
           className="btn-icon"
           aria-label="Copy shareable URL to clipboard"
+          title="Copy shareable URL to clipboard"
         >
           <LinkIcon />
         </button>
@@ -89,6 +92,7 @@ export function ExportBar({ tokens, notation, hasErrors, getShareableUrl, showTo
           disabled={textDisabled}
           className="btn-icon"
           aria-label="Copy notation text to clipboard"
+          title="Copy notation text to clipboard"
         >
           <ClipboardIcon />
         </button>

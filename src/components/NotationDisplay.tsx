@@ -44,7 +44,7 @@ export function NotationDisplay({ tokens }: NotationDisplayProps) {
         const canvas = canvasRef.current
         if (cancelled || !canvas) return
         drawNotation(canvas, tokens, icons, {
-          backgroundColor: 'dark',
+          backgroundColor: 'transparent',
           maxWidth: containerWidth,
         })
       } catch {
@@ -62,10 +62,12 @@ export function NotationDisplay({ tokens }: NotationDisplayProps) {
   return (
     <div
       ref={containerRef}
-      className="card p-6 flex items-center justify-center min-h-[120px]"
+      className="stage p-7 flex items-center justify-center min-h-[168px]"
     >
       {tokens.length === 0 ? (
-        <span className="text-zinc-600 text-sm">Your notation appears here</span>
+        <span className="font-mono text-[0.65rem] uppercase tracking-[0.35em] text-zinc-600 animate-ghost select-none">
+          Awaiting input
+        </span>
       ) : (
         <canvas
           ref={canvasRef}

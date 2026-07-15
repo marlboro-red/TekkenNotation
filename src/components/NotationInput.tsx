@@ -50,6 +50,7 @@ export function NotationInput({
         <label htmlFor="notation-input" className="sr-only">
           Enter Tekken notation
         </label>
+        <span className="input-prompt" aria-hidden="true">&#10095;</span>
         <input
           id="notation-input"
           type="text"
@@ -68,7 +69,7 @@ export function NotationInput({
         {value && (
           <button
             onClick={onClear}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-500 hover:text-zinc-300 rounded-md hover:bg-zinc-800 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-500 hover:text-zinc-200 rounded-md hover:bg-white/[0.06] transition-colors"
             aria-label="Clear input (press Escape; Escape again restores)"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -79,9 +80,16 @@ export function NotationInput({
       </div>
 
       {hasErrors && (
-        <div id="notation-errors" className="text-sm text-red-400/90 pl-1" role="alert">
+        <div
+          id="notation-errors"
+          className="pl-1 font-mono text-xs text-rose-400/90 space-y-0.5"
+          role="alert"
+        >
           {errors.map((err, i) => (
-            <div key={i}>{err.message}</div>
+            <div key={i}>
+              <span aria-hidden="true">! </span>
+              {err.message}
+            </div>
           ))}
         </div>
       )}
